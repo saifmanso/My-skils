@@ -1,0 +1,38 @@
+#!/home/hatch/workspace/custom-skills/maven_toon/.venv/bin/python
+"""faster-whisper stand-in for whisper.cpp's whisper-cli, for Maven 3D voice.py.
+
+voice.py calls: whisper-cli -m MODEL -l LANG -f FILE -ml 1 -sow -oj -of PREFIX [--prompt TEXT]
+and reads PREFIX.json as whisper.cpp JSON: {"transcription": [{"text": ..., "offsets": {"from": ms, "to": ms}}]}.
+This shim transcribes with faster-whisper (small model, cached) and writes that format.
+"""
+import json, sys
+from faster_whisper import WhisperModel
+
+args = sys.argv[1:]
+lang = "en"; audio = None; out_prefix = None
+i = 0
+while i < len(args):
+    a = args[i]
+    if a == "-l" and i + 1 < len(args):
+        lang = args[i + 1]; i += 2
+    elif a == "-f" and i + 1 < len(args):
+        audio = args[i + 1]; i += 2
+    elif a == "-of" and i + 1 < len(args):
+        out_prefix = args[i + 1]; i += 2
+    else:
+        i += 1
+if not audio or not out_prefix:
+    sys.exit("whisper-cli shim: need -f <audio> and -of <prefix>")
+
+model = WhisperModel("small", device="cpu", compute_type="int8")
+segments, _info = model.transcribe(audio, language=lang, word_timestamps=True)
+transcription = []
+for seg in segments:
+    for w in (seg.words or []):
+        transcription.append({
+            "text": " " + w.word.strip(),
+            "offsets": {"from": int(round(w.start * 1000)), "to": int(round(w.end * 1000))},
+        })
+with open(out_prefix + ".json", "w", encoding="utf-8") as f:
+    json.dump({"transcription": transcription}, f, ensure_ascii=False)
+print(f"whisper-cli shim: {len(transcription)} words -> {out_prefix}.json")
