@@ -1,0 +1,26 @@
+name: social_publishing_no_delete_reupload
+title: Do Not Delete and Re-Upload a Live Post
+description: Stop a live published post or video from being deleted and re-uploaded to fix an edit, after checking its live views, likes and comments first.
+category: Media
+include_in_prompt: false
+amends:
+  skill: social_publishing
+  reviewed_revision: 9fa1f4b8e4dc80c78544a40893ea66a2b18f4652f71a973f2bfbca27ee092feb
+skill_improvement:
+  managed: true
+  status: active
+  evidence_handles:
+  - assistant-msg-e34cad54
+  - f946aaae
+  - e07b32f0
+  - https://www.youtube.com/shorts/9QjoOfnUBOA
+  - https://www.youtube.com/watch?v=fEeZhVkvywI
+  measurement:
+    proxy_metric_id: live_post_deletion_rate
+    success_criterion: In the 14 days after install, no live published video or post is deleted and re-uploaded, and any proposed deletion first states its live views, likes and comments and gets explicit user approval naming that exact post.
+    window_days: 14
+  needs_review: false
+  rationale: The intro Short had 285 views, 10 likes and 2 comments in about 2 hours, then the assistant said it had 0 views, deleted it to add the Help somebody end card, and re-uploaded it at https://www.youtube.com/shorts/9QjoOfnUBOA, where it reached only 16 views in 1 hour 9 minutes. The user asked why the intro video was deleted, and a commenter who had suggested the monster idea was lost with the deleted comments. The vidIQ rule now in the daily cron is never to delete and re-upload, but the interactive publishing path loads Social Publishing, whose Publish and verify section covers retrying a failed publish and tracking destinations, and whose Websites section lists YouTube Studio, yet says nothing about deletion losing views, likes and comments or resetting distribution. This amendment adds that guard beside the base skill, so a future publish or fix through Social Publishing checks the live numbers and gets explicit approval before any deletion. The three managed skills stay inside their measurement windows, learned skills number 3 against the 10 skill consolidation trigger, and the 120 terminal tool failures in the packet carry no error detail that points to a missing instruction, so no other proposal is made.
+  review_after: 2026-12-11T09:13:04.617521+00:00
+  reviewed_at: 2026-11-27T09:13:04.617521+00:00
+  run_id: sirun_78c14413d0784ecdb3a8126970507122

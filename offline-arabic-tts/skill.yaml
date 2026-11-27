@@ -1,0 +1,5 @@
+name: "offline_arabic_tts"
+title: "Offline Arabic TTS"
+description: "Use open-weight Arabic TTS engines that clone voices without a cloud API key, including Coqui XTTS-v2, Chatterbox Multilingual and F5-TTS."
+category: "Work and knowledge"
+include_in_prompt: true

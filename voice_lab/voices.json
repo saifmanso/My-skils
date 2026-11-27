@@ -1,0 +1,1 @@
+{"voices":[{"description":"Manso's twin — same person, darker. Deep, slow, a little creepy.","engine":"tts-tuned","for":"Manso's twin (the legendary monster) in 'In this town' stories","language":"en","name":"twin","recipe":"base Ronan (avocado_v2:ronan) speed 95, resample 48000, asetrate 42240, atempo 1.1364, loudnorm -14 LUFS","sample":"voices/twin/sample.mp3"}]}

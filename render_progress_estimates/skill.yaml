@@ -1,0 +1,23 @@
+name: render_progress_estimates
+title: Render Progress Estimates
+description: Give honest progress and time estimates for long local renders by measuring the real frame rate first and reporting percent with elapsed and remaining time.
+category: Media
+include_in_prompt: false
+skill_improvement:
+  managed: true
+  status: active
+  evidence_handles:
+  - ~/workspace/custom-skills/maven_3d/SKILL.md
+  - ~/workspace/custom-skills/maven_toon/SKILL.md
+  - ~/dreams/alignment/derived/ALIGNMENT_SYNTHESIS.md
+  - ~/MEMORY.md
+  - message:47f05d8c
+  measurement:
+    proxy_metric_id: render_estimate_accuracy
+    success_criterion: In the 14 days after install, every long render over 10 minutes gets its first time estimate from a measured frame rate rather than a nominal rate, every progress answer gives percent with elapsed and remaining time, and no published estimate is revised by more than double without a stated change in the measured rate or the render settings.
+    window_days: 14
+  needs_review: false
+  rationale: 'The 2026-11-26 window shows the same render estimate failing repeatedly. The ATCHOO full render was first estimated at about 15 hours from 3900 frames at 14 seconds per frame, then revised to 4 to 6 hours at 720p and 30 fps, then to 15 fps, then to 480p to finish around 11:40, while the Manso render was estimated at about 3 hours from 1350 frames at 6 seconds per frame, so the assumed frame time moved between 14 and 6 seconds in one morning. A small clip sat at 70 percent at 07:03 and was still at 70 percent at 07:10. The Maven 3D skill states a 10 second film is 2400 frames at about 40 to 60 ms each, a nominal GPU rate that does not match this machine, and neither Maven 3D nor Maven Toon tells the agent to measure the real rate before estimating. A skill search for render progress and ETA estimation returned no skill covering measured estimates. MEMORY.md already records the reporting format, percent with elapsed and remaining time, and the alignment synthesis lists repeated progress questions as a live friction, so the missing piece is the estimation method, not the format. This new skill fills it: measure a timed sample first, derive the estimate from it, re-measure on any settings change, and report percent with elapsed and remaining time together. The other candidates were rejected: the still-for-approval habit is already in Maven Toon step 5, the video-generation block in Egypt is already in roblox_story_videos, the phone-alarm and Google Forms cases are single unresolved instances with no reusable method, the handoff-suppression candidates are policy not a skill fix, and the two managed skills are inside their measurement windows with no new harm shown, so consolidation is not triggered with 2 learned skills.'
+  review_after: 2026-12-10T09:15:50.949647+00:00
+  reviewed_at: 2026-11-26T09:15:50.949647+00:00
+  run_id: sirun_29169037a7a04c3f9f6f93d48b5c34ad

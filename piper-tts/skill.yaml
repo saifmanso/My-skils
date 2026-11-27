@@ -1,0 +1,5 @@
+name: "piper_tts"
+title: "Piper Offline TTS"
+description: "Generate speech offline with Piper, a free CPU-only neural TTS engine with no API key, as a fallback when ElevenLabs has no key connected yet."
+category: "Work and knowledge"
+include_in_prompt: true
