@@ -1,0 +1,5 @@
+name: arabic_text_rendering
+title: Arabic Text Rendering
+description: Render Arabic text the right way round in images, slides and video frames, and verify it before delivery.
+category: Work and knowledge
+include_in_prompt: true

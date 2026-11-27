@@ -1,0 +1,28 @@
+name: avatar_dance_videos_availability
+title: Avatar Dance Videos Availability
+description: Check whether dancing videos are available for the current avatar before promising them, and report a failed or unavailable request once without inviting a re-ask.
+category: Media
+include_in_prompt: true
+amends:
+  skill: avatar_dance_videos
+  reviewed_revision: 1a6da0d84ee175a42114a197fde621e6c931df51f9b5d542fe7fe56bec037c8e
+skill_improvement:
+  managed: true
+  status: active
+  evidence_handles:
+  - runtime-child:13facb04-9599-59ac-abfd-c2e59a008ec8
+  - runtime-child:564dc9a7-7d11-58fa-a764-726432a921ec
+  - message:729e2061-dce9-4bf0-b1cc-d786551dd661
+  - message:assistant-msg-fcd62131-fd56-4afa-8127-0961411dba39
+  - message:assistant-msg-0ddf5601-2f7c-40f4-aff2-f0d4163b0f48
+  - message:a9737c95-066a-4814-94be-d819e69025d4
+  - message:assistant-msg-a6387c40-bc4d-4767-9af8-6fc0e7356520
+  measurement:
+    proxy_metric_id: avatar_edit_failure_rate
+    success_criterion: In the 14 days after install, no avatar.edit dance-video failure is followed by a promise that the videos can be made or by an invitation to re-ask in chat, and the same dance-video request is not repeated by the user after an unavailable result.
+    window_days: 14
+  needs_review: false
+  rationale: 'The conversation shows a promise before any availability check, then a reversal and a repeat. At 13:29:38 the assistant said it could make the avatar move and dance with ready-made moves (message:assistant-msg-fcd62131-fd56-4afa-8127-0961411dba39), at 13:30:31 it said the feature was not available for that shape (message:assistant-msg-0ddf5601-2f7c-40f4-aff2-f0d4163b0f48), the user asked again at 13:34:14 (message:a9737c95-066a-4814-94be-d819e69025d4), and at 14:26:11 the assistant invited the user to ask again in chat so it could make them right away (message:assistant-msg-a6387c40-bc4d-4767-9af8-6fc0e7356520). The same window holds two terminal avatar.edit failures (runtime-child:13facb04-9599-59ac-abfd-c2e59a008ec8 and runtime-child:564dc9a7-7d11-58fa-a764-726432a921ec). The base avatar_dance_videos skill (revision 1a6da0d84ee175a42114a197fde621e6c931df51f9b5d542fe7fe56bec037c8e) forbids promising new generation only for the default Jolly dances and assumes the tool returns counts, so it leaves custom-avatar promise timing and terminal tool-call failure handling unstated. This amendment closes that gap. The deterministic repeated-handoff-suppression candidates for memory (3 suppressions) and relationships (2 suppressions) were rejected: this is a cold start with no prior watermark, no failed cron runs, and no shown harm, and the cadence question is policy rather than a skill fix.'
+  review_after: 2026-12-01T11:13:50.841424+00:00
+  reviewed_at: 2026-11-17T11:13:50.841424+00:00
+  run_id: sirun_547d8c06b93e438193fa596660c41876

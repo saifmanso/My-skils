@@ -1,0 +1,23 @@
+name: almansory_games_fix_verification
+title: Verify Almansory Games Fixes Live on Mobile
+description: Verify a fix for the Almansory Games site on the live deploy and on mobile before telling Saif it is fixed, and audit the same bug across every game before saying all games were checked.
+category: Creation
+include_in_prompt: false
+skill_improvement:
+  managed: true
+  status: active
+  evidence_handles:
+  - message:f8269871
+  - message:ce6352f5
+  - deploy:d1d4027d-be37-4ccf-838d-169ac937a865
+  - deploy:af7481f7-7287-4fd6-aef9-0ce670908c58
+  - deploy:6bd4cc1f-9f37-4c41-b6c4-4dedffba169d
+  measurement:
+    proxy_metric_id: premature_fix_claim_rate
+    success_criterion: In the 14 days after install, no Almansory Games fix is announced as fixed before a live mobile verification passes, and no claim that all games were checked is followed by the same bug being found in another game.
+    window_days: 14
+  needs_review: false
+  rationale: 'Three instances in the 2026-11-20 evidence share one mechanism: a fix was announced before live verification on the device the user uses. Simon Says was claimed fixed and was still stuck (message:f8269871), because getValidActions ran on the filtered view where sequence is null and isDone read sequence.length, so game:update never reached clients; the fix deployed as d1d4027d-be37-4ccf-838d-169ac937a865. Battleship drag was verified on desktop while the user reported it as mobile only (message:ce6352f5), because startDrag rebuilt the ship list under the finger; the fix deployed as af7481f7-7287-4fd6-aef9-0ce670908c58. The one-shot deadline bug was claimed checked across all games, then the same pattern was found later in TwentyFour and Text Twist. A skill search found no existing skill covering live mobile verification, filtered-view broadcast checks, or a same-bug audit across all games. The avatar skill already published is inside its measurement window and was not re-proposed, and the 24 scattered terminal tool failures in chunk 2 show no other reusable pattern.'
+  review_after: 2026-12-05T09:15:30.965021+00:00
+  reviewed_at: 2026-11-21T09:15:30.965021+00:00
+  run_id: sirun_05104c1b8c4c47c196ebc2d843ab3f64

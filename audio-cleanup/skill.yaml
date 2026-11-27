@@ -1,0 +1,5 @@
+name: "audio_cleanup"
+title: "Audio Cleanup"
+description: "Clean up voice audio for videos with ffmpeg loudness normalization to minus 14 LUFS, noise removal and high-pass filtering, plus ElevenLabs voice isolation."
+category: "Work and knowledge"
+include_in_prompt: true

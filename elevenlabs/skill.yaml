@@ -1,0 +1,5 @@
+name: "elevenlabs"
+title: "ElevenLabs Voice"
+description: "Generate lifelike AI voices with ElevenLabs for video narration in Arabic and Egyptian dialect, including voice cloning, sound effects, music and dubbing."
+category: "Work and knowledge"
+include_in_prompt: true
