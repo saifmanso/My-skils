@@ -1,0 +1,5 @@
+name: whyneuron
+title: WhyNeuron
+description: Make videos in the exact format of Ahmed's YouTube channel WhyNeuron (@WhyNeuron) — 30-second animated answers to everyday science questions about the human body and brain. One why-question → hook → one mechanism → one study with numbers → closing line. English only, faceless, calm narrator, AI-generated images + motion, sources cited. Video generation is NOT available — visuals are AI images + ffmpeg motion.
+category: Work and knowledge
+include_in_prompt: true
