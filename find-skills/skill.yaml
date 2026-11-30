@@ -1,0 +1,5 @@
+name: find-skills
+title: Find Skills
+description: Discover and install specialized agent skills from the open ecosystem (skills.sh) when the user needs a new capability — search with `npx skills find`, vet by installs/stars/source, and install into ~/workspace/custom-skills/. Source: Vercel Labs (MIT), https://github.com/vercel-labs/skills.
+category: Work and knowledge
+include_in_prompt: true
