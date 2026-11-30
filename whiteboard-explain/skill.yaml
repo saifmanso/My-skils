@@ -1,0 +1,5 @@
+name: whiteboard-explain
+title: Whiteboard Explain
+description: Explain a technical concept like a good engineer at a whiteboard, in ASD-STE100 Simplified Technical English with a simple diagram. Source: lwlee2608/agent-skills, https://github.com/lwlee2608/agent-skills.
+category: Work and knowledge
+include_in_prompt: true

@@ -1,0 +1,11 @@
+{
+  "description": "Manso, the hero of 'In this town'. Enthusiastic, energetic, fast.",
+  "engine": "tts-tuned",
+  "for": "Manso's voice, the assistant's voice notes and Manso the character",
+  "language": "ar",
+  "name": "manso",
+  "recipe": "base Atlas (avocado_v2:atlas) speed 135, resample 48000, loudnorm -14 LUFS, no pitch shift",
+  "sample": "sample.mp3",
+  "sample_text": "أهلاً، أنا مانسو، وفي المدينة دي كل يوم بيحصل حاجة غريبة.",
+  "voice_id": "avocado_v2:atlas"
+}

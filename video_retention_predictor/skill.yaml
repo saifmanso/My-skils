@@ -1,0 +1,5 @@
+name: video_retention_predictor
+title: Video Retention Predictor
+description: Predict, before uploading, whether a finished video will hold viewers - score it 0-100, show the second-by-second keep/drop curve, and name the exact weakest second + how to fix it. Use for pre-upload checks on finished vertical MP4s, especially the "In this town" Manso Shorts.
+category: Work and knowledge
+include_in_prompt: true

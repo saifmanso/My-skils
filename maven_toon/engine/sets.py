@@ -74,6 +74,48 @@ class Ground:
         cv.drawPath(path_poly(pts, close=False), paint)
 
 
+def red_line_layer(line_x, void_side='right', mailbox_x=None):
+    """The erasing red line (added 2026-11-27 for 'I Only Exist While You're Watching'):
+    a glowing vertical red line; everything on the void side of it is gone — flat black,
+    the world erased. Its own plane at z=0.99, after the set's ground plane and before the
+    actors. NOTE: the void is painted OVER the actors layer, so any character standing on
+    the void side is COVERED — keep actors on the surviving side of the line (x < line_x
+    when void_side is 'right'). line_x is in set pixels (visible frame x 0..1080);
+    void_side 'right' (line sweeping left) or 'left' (line sweeping right).
+    mailbox_x: if given, draw a BIG blue mailbox at the curb (ground y 1091) before the
+    void, so the line cuts it in half on screen — same plane as the line, so alignment
+    is exact (the street set's own mailboxes are ~35px, too small to read)."""
+    def paint(cv):
+        # big mailbox at the curb, drawn first so the void erases its right half
+        if mailbox_x is not None:
+            mx, my = mailbox_x, 1091
+            post = rrect(mx - 14, my - 130, 28, 130, 6)
+            cv.drawPath(post, fill('#6a4a3a')); cv.drawPath(post, ink(2))
+            mb = rrect(mx - 62, my - 270, 124, 140, 40)
+            cv.drawPath(mb, fill('#3f6ac8')); cv.drawPath(mb, ink(3))
+            cv.drawPath(rrect(mx + 62, my - 290, 18, 90, 4), fill('#d8483a'))
+            cv.drawPath(rrect(mx - 62, my - 210, 124, 20, 6), fill('#2a4a9a'))
+        if void_side == 'right':
+            x0, x1 = line_x, 1800
+            gx0, gx1 = line_x - 110, line_x
+            gcols = [argb('#c81e1e', 0.0), argb('#c81e1e', 0.30)]
+        else:
+            x0, x1 = -700, line_x
+            gx0, gx1 = line_x, line_x + 110
+            gcols = [argb('#c81e1e', 0.30), argb('#c81e1e', 0.0)]
+        # the erased world: flat black
+        cv.drawRect(skia.Rect.MakeLTRB(x0, -300, x1, 2600), fill('#07060e'))
+        # faint red spill on the surviving side, fading away from the line
+        p = skia.Paint(AntiAlias=True)
+        p.setShader(lin_grad((gx0, 0), (gx1, 0), gcols))
+        cv.drawRect(skia.Rect.MakeLTRB(min(gx0, gx1), -300, max(gx0, gx1), 2600), p)
+        # the line itself: soft glow + bright core + white-hot centre (bloom makes it glow)
+        cv.drawRect(skia.Rect.MakeLTRB(line_x - 16, -300, line_x + 16, 2600), fill('#c81e1e', 0.35))
+        cv.drawRect(skia.Rect.MakeLTRB(line_x - 7, -300, line_x + 7, 2600), fill('#ff2a2a'))
+        cv.drawRect(skia.Rect.MakeLTRB(line_x - 2.5, -300, line_x + 2.5, 2600), fill('#ffffff'))
+    return ('redline', 0.99, paint, dict(grade=False))
+
+
 # =============================================================================== DESERT / RAILS
 def _track_tile(seed=1):
     """One 0.65 m period of track, 3.2 m wide: ballast, one tie with plates and spikes, two rails."""

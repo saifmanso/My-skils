@@ -11,19 +11,18 @@ Saif wants to see exactly when each of your messages was sent, in small font, ri
 
 At the very end of **every** message you send to Saif — Main chat, side chats, any chat — add one last line, on its own, in small font, with the hour and minute the message was sent:
 
-## Format (smallest possible)
+## Format (updated 2026-11-27 at Saif's request)
 
-The HTML tags (`<sub>`, `<small>`, even `font-size`) still render too big in Saif's app, so the timestamp uses **Unicode superscript digits**, which render tiny in every client without any HTML:
+Saif wants the time as SMALL as possible — plain text was too big, and `<sub>` was still too big. So the timestamp uses **Unicode superscript digits**, which render tiny in every client without any HTML:
 
 ```
-¹²:⁵³
+⁴:²⁰ ᵖᵐ
 ```
 
 Digit map: `0→⁰ 1→¹ 2→² 3→³ 4→⁴ 5→⁵ 6→⁶ 7→⁷ 8→⁸ 9→⁹`, colon stays `:`. am/pm markers are superscript too: `am → ᵃᵐ`, `pm → ᵖᵐ` (ᵃ U+1D43, ᵐ U+1D50, ᵖ U+1D56).
 So `2:02 PM` becomes `²:⁰² ᵖᵐ`, `9:05 AM` becomes `⁹:⁰⁵ ᵃᵐ`, `12:53 PM` becomes `¹²:⁵³ ᵖᵐ`, `12:30 AM` becomes `¹²:³⁰ ᵃᵐ`.
 
-No emoji, no extra text, no HTML — just the superscript time on its own line.
-If Saif ever says this looks odd or unreadable, fall back to `<sub><small>HH:MM</small></sub>`.
+12-hour clock, Cairo time, hour and minute only, no seconds, no date, no emoji, no extra text, no HTML — just the superscript time on its own line, as the last line of the message.
 
 ## Time source
 

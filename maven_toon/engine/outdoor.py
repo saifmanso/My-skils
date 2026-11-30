@@ -11,8 +11,9 @@ from .paint import (fill, stroke, ink, shade, mix, path_poly, path_smooth, rrect
                     rad_grad, argb, rng, surface, INK)
 from . import textures as tx
 from . import setkit as sk
+from . import props as pr
 from .light import MOODS, halo, pool, god_rays
-from .sets import Ground, _track_tile
+from .sets import Ground, _track_tile, red_line_layer
 
 NIGHT = ('night',)
 
@@ -178,7 +179,11 @@ def desert_rails(mood):
 
 
 # =============================================================================== STREET (houses, lamps)
-def street(mood):
+def street(mood, line_x=None, mailbox_x=None, bike_x=None, bike_note=None, birds=None):
+    """Suburban street (added 2026-11-27 for 'I Only Exist While You're Watching' mailbox beat).
+    set_args {"line_x": <set px>} adds the erasing red line (void on its right).
+    set_args {"mailbox_x": <set px>} draws a BIG blue mailbox at the curb on the red-line
+    plane, so the line cuts it exactly in half (the set's own mailboxes are too small)."""
     m = MOODS[mood]
     night = mood in NIGHT
     vx, h0 = 540, 930
@@ -189,18 +194,28 @@ def street(mood):
              (tx.bricks(720, 720, bw=120, bh=60, base='#5a5a7a', mortar='#3a3a52', seed=5, ink_a=0.35), 2.4, 2.4, (-2.9, 2.9), {})]
     objs = []
 
-    def curbs(cv):
-        for sgn in (-1, 1):
-            G.line(cv, sgn * 2.9, 0.4, sgn * 2.9, 900, stroke('#d8d0e0', 9))
-            G.line(cv, sgn * 3.05, 0.4, sgn * 3.05, 900, ink(2.6))
-            G.line(cv, sgn * 2.75, 0.4, sgn * 2.75, 900, ink(1.8, 0.6))
-        z = 2.6
-        while z < 300:
-            q = [G.proj(-0.06, z), G.proj(0.06, z), G.proj(0.06, z + 1.4), G.proj(-0.06, z + 1.4)]
-            cv.drawPath(path_poly(q), fill('#f0d070', 0.9))
-            z += 3.5
-    for zz in (0.36, 5.9, 39.0):
-        objs.append((zz, curbs))   # one per band (drawn first in each band, clipped by the band's ground)
+    def _make_curbs(z0, z1):
+        """Road edge lines + centre dashes, drawn ONLY for Z in [z0, z1).
+        (The old code drew the whole road on every depth plane, so the lines
+        existed on 4 parallax planes at once and drifted apart into the sky
+        on close-up camera moves — the spoons road glitch.)"""
+        def curbs(cv):
+            for sgn in (-1, 1):
+                G.line(cv, sgn * 2.9, max(0.4, z0), sgn * 2.9, z1, stroke('#d8d0e0', 9))
+                G.line(cv, sgn * 3.05, max(0.4, z0), sgn * 3.05, z1, ink(2.6))
+                G.line(cv, sgn * 2.75, max(0.4, z0), sgn * 2.75, z1, ink(1.8, 0.6))
+            z = 2.6
+            while z < 300:
+                za, zb = max(z, z0), min(z + 1.4, z1)
+                if zb > za:
+                    q = [G.proj(-0.06, za), G.proj(0.06, za), G.proj(0.06, zb), G.proj(-0.06, zb)]
+                    cv.drawPath(path_poly(q), fill('#f0d070', 0.9))
+                z += 3.5
+        return curbs
+    # one curbs copy per depth band, each drawing only its own Z slice;
+    # the anchor Z sits in exactly one band's range, so no band gets two copies
+    for anchor, (z0b, z1b) in ((0.36, (0.35, 5.8)), (6.0, (5.8, 12.5)), (13.0, (12.5, 38.0)), (40.0, (38.0, 900.0))):
+        objs.append((anchor, _make_curbs(z0b, z1b)))
 
     houses = []
     cols = [('#9fc3c8', '#4f5a8a', '#8a3a3a', '#c8343c'), ('#e8c87a', '#7a4a5a', '#2f5a8a', '#2f8a6a'),
@@ -276,6 +291,12 @@ def street(mood):
                 cv.drawPath(mb, fill('#3f6ac8')); cv.drawPath(mb, ink(max(1, 26 * s)))
                 cv.drawPath(rrect(x + 150 * s, y - 1220 * s, 30 * s, 160 * s, 6 * s), fill('#d8483a'))
         objs.append((Z, hyd))
+    # Manso's bike at the curb (set_args {"bike_x": <world X>}, added for the kindness story)
+    if bike_x is not None:
+        def bk(cv, X=bike_x, note=bike_note):
+            x, y = G.proj(X, 4.2)
+            pr.bike(cv, x, y, G.scale(4.2) / 240.0, note=note)
+        objs.append((4.2, bk))
     # overhead wires between the lamp-side poles
     def wires(cv):
         for sgn in (-1, 1):
@@ -342,6 +363,13 @@ def street(mood):
         sk.foliage(cv, -120, -380, 260, '#2a5a3a', seed=5)
         sk.foliage(cv, 60, -470, 200, '#2a5a3a', seed=6)
     layers.append(('fg', 0.55, fg, dict(blur=10)))
+    if birds:
+        def birds_paint(cv, _birds=birds):
+            for (bx, by, bs, bc, bd) in _birds:
+                pr.bird(cv, bx, by, s=bs, col=bc, dir=bd)
+        layers.append(('birds', 25.0, birds_paint, dict(grade=False)))
+    if line_x is not None:
+        layers.append(red_line_layer(line_x, mailbox_x=mailbox_x))
     return layers, dict(ground=G, ground_y=1600, h0=h0, vx=vx)
 
 

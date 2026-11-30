@@ -1,0 +1,5 @@
+name: whiteboard-animation
+title: Whiteboard Animation
+description: Build VideoScribe-style whiteboard animations with SVG stroke draw-on, a marker hand following the drawing tip, staggered reveal and narrated export. Source: iart-ai/explainer-video-skills, https://github.com/iart-ai/explainer-video-skills.
+category: Work and knowledge
+include_in_prompt: true

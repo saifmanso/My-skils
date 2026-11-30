@@ -1,7 +1,8 @@
 """Voice + optional music bed -> one normalised track (-14 LUFS integrated, -1.5 dBTP).
 
 Music is used ONLY if the project folder contains music.mp3 / music.wav / music.m4a / music.ogg (a file the owner
-supplied). The bed sits ~14 dB under the speech level for the whole video, with fades, looping if it is too short.
+supplied). The bed sits ~20 dB under the speech level for the whole video, with fades, looping if it is too short.
+(Subtle bed rule, Saif 2026-11-28: barely noticeable under the narration, replaces the old -14 dB bed.)
 """
 import json
 import os
@@ -13,7 +14,7 @@ import numpy as np
 from .words import ffmpeg_exe
 
 MUSIC_NAMES = ('music.mp3', 'music.wav', 'music.m4a', 'music.ogg', 'music.flac')
-BED_DB = -14.0
+BED_DB = -20.0  # subtle bed (Saif 2026-11-28): ~20 dB under the voice, barely noticeable
 TARGET_LUFS = -14.0
 
 

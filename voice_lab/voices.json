@@ -1,1 +1,31 @@
-{"voices":[{"description":"Manso's twin — same person, darker. Deep, slow, a little creepy.","engine":"tts-tuned","for":"Manso's twin (the legendary monster) in 'In this town' stories","language":"en","name":"twin","recipe":"base Ronan (avocado_v2:ronan) speed 95, resample 48000, asetrate 42240, atempo 1.1364, loudnorm -14 LUFS","sample":"voices/twin/sample.mp3"}]}
+{
+  "voices": [
+    {
+      "description": "Manso's twin — same person, darker. Deep, slow, a little creepy.",
+      "engine": "tts-tuned",
+      "for": "Manso's twin (the legendary monster) in 'In this town' stories",
+      "language": "en",
+      "name": "twin",
+      "recipe": "base Ronan (avocado_v2:ronan) speed 95, resample 48000, asetrate 42240, atempo 1.1364, loudnorm -14 LUFS",
+      "sample": "voices/twin/sample.mp3"
+    },
+    {
+      "description": "Enthusiastic fast lesson narrator for the forest-systems video. Human-like, energetic, quick. APPROVED by Saif 2026-11-27 (picked Chipper over Atlas and Helio-fast).",
+      "engine": "tts-tuned",
+      "for": "Forest systems lesson narration (motion-graphics video)",
+      "language": "ar",
+      "name": "forest-teacher",
+      "recipe": "base Chipper (avocado_v2:qvd_00052) speed 135, resample 48000, loudnorm -14 LUFS, no pitch shift",
+      "sample": "voices/forest-teacher/sample-chipper.mp3"
+    },
+    {
+      "description": "Manso's voice. Enthusiastic, energetic, fast. APPROVED by Saif 2026-11-27 (picked Atlas over Chipper).",
+      "engine": "tts-tuned",
+      "for": "Manso, the assistant's voice (voice notes) and Manso the character",
+      "language": "ar",
+      "name": "manso",
+      "recipe": "base Atlas (avocado_v2:atlas) speed 135, resample 48000, loudnorm -14 LUFS, no pitch shift",
+      "sample": "voices/manso/sample.mp3"
+    }
+  ]
+}

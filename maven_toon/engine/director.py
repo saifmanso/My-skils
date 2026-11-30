@@ -132,7 +132,7 @@ def plan(story, words, total=None):
             res.append(dict(t=round(t, 3), frame=[round(v, 1) for v in fr], roll=roll, author=author))
             prev = fr
         scd = dict(id=sc.get('id', str(si)), t0=round(t0, 3), t1=round(t1, 3), set=sc['set'], mood=sc['mood'],
-                   set_args=sc.get('set_args', {}), cast=cast, acts=sc.get('acts', []), live=sc.get('live', []),
+                   set_args=sc.get('set_args', {}), cast=cast, acts=sc.get('acts', []), live=sc.get('live', []), bubbles=sc.get('bubbles', []),
                    beats=res, calm=calm)
         make_safe_track(scd, words, story.get('fps', FPS))
         out_scenes.append(scd)
@@ -415,7 +415,7 @@ def actor_state(cast_entry, acts, words, t):
         ta = onset(words, a['w']) + a.get('delay', 0.0)
         if t < ta:
             break
-        for k in ('pose', 'expr', 'face', 'dir', 'talk', 'hold', 'look', 'prop'):
+        for k in ('pose', 'expr', 'face', 'dir', 'talk', 'hold', 'look', 'prop', 'hat'):
             if k in a:
                 st[k] = a[k]
         if 'x' in a or 'y' in a:

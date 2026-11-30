@@ -1,0 +1,23 @@
+name: verify_links_before_sending
+title: Verify Links Before Sending
+description: Check every link in a message or copy-paste block is present, complete and opens to the intended page before you send it.
+category: Communication
+include_in_prompt: true
+skill_improvement:
+  managed: true
+  status: active
+  evidence_handles:
+  - assistant-msg-3959c0fa
+  - d7724af1
+  - assistant-msg-6e1ff1ac
+  - assistant-msg-66928097
+  - 41978116-815d-4b77-84c6-b31c6b0237c3
+  measurement:
+    proxy_metric_id: sent_message_missing_link_rate
+    success_criterion: In the 14 days after install, no sent message contains a link cue without a working URL, and no correction is sent without the same check.
+    window_days: 14
+  needs_review: false
+  rationale: 'On 2026-11-28 the English ad message (assistant-msg-3959c0fa, 17:25) ended with ''Check it out here'' and no URL; the user caught it (d7724af1, 18:11) and the correction (assistant-msg-6e1ff1ac) repeated the blank link, and the Cloudflare republish message (assistant-msg-66928097, 17:26) repeated it again. The URL was known: the Arabic message the same morning carried muse-codes.manso.workers.dev and the site build (41978116-815d-4b77-84c6-b31c6b0237c3) had succeeded, so the drafts dropped a known link and the correction repeated the slip because nothing forced a re-read. No existing skill covers this: messaging covers messages sent for the user to other people, and social_publishing covers links in published posts, while this failure is in Muse''s own replies and copy-paste blocks. The new skill is listed in every conversation because links appear in any conversation, and it requires spotting every link cue, copying each URL character for character from its source, reading the finished draft back before sending, re-checking any correction the same way, and opening a newly created link once. No other proposal is made: the five managed skills are inside their measurement windows (review_after 2026-12-01 to 2026-12-12), so consolidation is not triggered at 5 learned skills and no managed skill is re-proposed; the social_publishing base revision matches the amendment''s reviewed revision (9fa1f4b8e4dc80c78544a40893ea66a2b18f4652f71a973f2bfbca27ee092feb, needs_review false); the 120 terminal failures in the packet carry no error detail tying them to a missing instruction; and the YouTube comment and caption flips are platform behavior already covered by the go-live checks and the recorded description-lines rule, not by a missing skill.'
+  review_after: 2026-12-13T09:13:05.302128+00:00
+  reviewed_at: 2026-11-29T09:13:05.302128+00:00
+  run_id: sirun_f441481700ba4c78b7ed603201d05384

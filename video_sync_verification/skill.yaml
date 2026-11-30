@@ -1,0 +1,26 @@
+name: video_sync_verification
+title: Verify Video Audio Sync Before Delivery
+description: Check that narration, captions and picture line up on the exact finished video file before you send it, and re-check the exact rebuilt file after any sync fix.
+category: Media
+include_in_prompt: false
+skill_improvement:
+  managed: true
+  status: active
+  evidence_handles:
+  - message:6b0e9a8a-7b33-47ef-b15a-e2b01141770b
+  - message:assistant-msg-1233794d-a63b-427d-be75-963493087df9
+  - message:assistant-msg-dfdee571-c2d3-ccb4-cb39-2f88030f06d4
+  - message:51eadcca-6cae-44a4-bbd1-b26e51de5fa1
+  - message:c12f61e6-14ef-4220-84c6-c3c58098defa
+  - ~/MEMORY.md
+  - ~/workspace/custom-skills/maven_toon/SKILL.md
+  - ~/workspace/custom-skills/long_videos/SKILL.md
+  measurement:
+    proxy_metric_id: video_sync_fix_claim_rate
+    success_criterion: In the 14 days after install, no video is delivered as sync-fixed without a playback check on the exact file sent, and no sync complaint is followed by resending the same build.
+    window_days: 14
+  needs_review: false
+  rationale: 'The Everyone Is Muslim sync failure was verified against internal timing files, not by playing the finished file, and the wrong (old) file was sent first. The rebuild was claimed fixed at within 0.28 seconds on timing data while the user said the problem was still there, and MEMORY records the complaint as unresolved. No existing skill covers playback sync verification: Maven Toon check and Long Videos check are frame and timing-file checks, and Video Retention Predictor scores retention, not audio lead. The new skill requires regenerated timings after any audio change, a playback check on the finished file at three anchor words, and identity checks on the exact rebuilt file before sending.'
+  review_after: 2026-12-12T09:13:04.938880+00:00
+  reviewed_at: 2026-11-28T09:13:04.938880+00:00
+  run_id: sirun_a3ec32867c714ffaad0347e56eeda4f4

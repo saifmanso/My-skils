@@ -1,0 +1,5 @@
+name: whiteboard-animation-yangagent
+title: Whiteboard Animation (YangAgent)
+description: Generate whiteboard hand-drawn animation videos from images, with line-drawing and coloring stages plus a hand overlay, in single or batch mode. Source: yangagent/whiteboard-animation-skill, https://github.com/yangagent/whiteboard-animation-skill.
+category: Work and knowledge
+include_in_prompt: true

@@ -125,6 +125,12 @@ def pose_angles(pose, t, seed=0):
         P.update(arm_f=(150, 170), arm_b=(-150, -170), hand_f='mitt', hand_b='mitt', bob=-abs(math.sin(t * 6)) * 12)
     elif pose == 'sit':
         P.update(leg_f=(80, 5), leg_b=(76, 0), arm_f=(20, 70), arm_b=(-5, 40))
+    elif pose == 'bow':                                   # ruku: gentle forward bow, head down, hands toward knees.
+        # NOTE: lean is a picture-plane rotation (flipped by dir), so a big lean reads as
+        # "everyone fell over sideways". Keep it small and set dir=1 on every actor in the
+        # bow acts so the whole row bows the SAME way, like a prayer row facing one direction.
+        P.update(lean=18, arm_f=(30, 50), arm_b=(-25, 35), head_tilt=18,
+                 leg_b=(-2, -4), leg_f=(4, -2), bob=br * 1.0)
     return P
 
 

@@ -17,6 +17,7 @@ from .paint import (fill, stroke, ink, shade, mix, path_poly, path_smooth, rrect
                     argb, rng, surface, draw_tex_quad, INK)
 from . import textures as tx
 from . import setkit as sk
+from . import props as pr
 from .light import MOODS, halo, pool, god_rays, window_slash
 from .text import draw_text
 
@@ -167,6 +168,18 @@ def dome_minaret(cv, x, ground, s=1.0, col='#e8d8b8', dome='#3a8aa0', gold='#e6b
     cv.drawLine(x, ground - 384 * s, x, ground - 430 * s, stroke(gold, 5 * s))
     cv.drawCircle(x, ground - 436 * s, 9 * s, fill(gold))
     mx = x + 190 * s
+    cv.drawPath(path_poly([(mx - 22 * s, ground), (mx + 22 * s, ground), (mx + 16 * s, ground - 520 * s), (mx - 16 * s, ground - 520 * s)]), fill(col))
+    cv.drawPath(path_poly([(mx - 22 * s, ground), (mx + 22 * s, ground), (mx + 16 * s, ground - 520 * s), (mx - 16 * s, ground - 520 * s)]), ink(3))
+    for yy in (380, 520):
+        cv.drawPath(rrect(mx - 32 * s, ground - yy * s, 64 * s, 18 * s, 4), fill(shade(col, -0.1))); cv.drawPath(rrect(mx - 32 * s, ground - yy * s, 64 * s, 18 * s, 4), ink(2.5))
+    cv.drawPath(path_poly([(mx - 16 * s, ground - 520 * s), (mx + 16 * s, ground - 520 * s), (mx, ground - 600 * s)]), fill(dome))
+    cv.drawPath(path_poly([(mx - 16 * s, ground - 520 * s), (mx + 16 * s, ground - 520 * s), (mx, ground - 600 * s)]), ink(2.5))
+    cv.drawCircle(mx, ground - 608 * s, 6 * s, fill(gold))
+
+
+def minaret(cv, x, ground, s=1.0, col='#e8d8b8', dome='#3a8aa0', gold='#e6b43c'):
+    """A slim minaret on its own: tapering shaft, two balconies, pointed cap."""
+    mx = x
     cv.drawPath(path_poly([(mx - 22 * s, ground), (mx + 22 * s, ground), (mx + 16 * s, ground - 520 * s), (mx - 16 * s, ground - 520 * s)]), fill(col))
     cv.drawPath(path_poly([(mx - 22 * s, ground), (mx + 22 * s, ground), (mx + 16 * s, ground - 520 * s), (mx - 16 * s, ground - 520 * s)]), ink(3))
     for yy in (380, 520):
@@ -540,8 +553,103 @@ def shatt(mood):
     ], dict(ground_y=1700)
 
 
+# =============================================================================== MOSQUE STREET (sunset street in front of a mosque)
+def mosque_street(mood, big_stars=None):
+    """Sunset street in front of a mosque: big teal dome, two slim minarets, palms, a parked
+    car pulled over, a shuttered shopfront, stone street with prayer rugs in two rows.
+    Actors stand y 1550-1850, z 1.0. Added 2026-11-27 for the 'everyone is Muslim' story.
+    set_args {"big_stars": [(x, y, s, trail), ...]} draws big glowing stars in the sky
+    (the stars story: stars falling into the town square)."""
+    m = MOODS[mood]
+    night = mood in NIGHT
+    E_far, E_near = [], []
+    sun = None
+    if mood in ('sunset', 'dawn', 'golden'):
+        sun = (300, 640, 90)
+    elif mood == 'day':
+        sun = (880, 220, 70)
+
+    def sky(cv):
+        sk.sky(cv, m, seed=41, clouds=6, cloud_band=(-400, 520), cloud_scale=1.2, sun=sun,
+               moon=(820, 200, 64) if night else None, stars=170 if night else 0)
+        for (sx, sy, ss, tr) in (big_stars or []):
+            pr.star(cv, sx, sy, s=ss, trail=tr)
+
+    def far(cv):
+        base = 980
+        r = rng(5)
+        x = -460
+        k = 0
+        while x < 1560:
+            w = r.uniform(150, 230)
+            h = r.uniform(180, 260)
+            shanasheel_house(cv, x, base, w, h, wall=['#d8b088', '#c8a078', '#e0c098', '#b8906a'][k % 4],
+                             wood=['#7a4a2e', '#5a3a2a', '#8a5a3a'][k % 3], E=E_far, lit=night and k % 2 == 0, seed=k)
+            x += w + r.uniform(4, 20)
+            k += 1
+        # the mosque: big central dome + two minarets
+        dome_minaret(cv, 540, base, 1.5)
+        minaret(cv, 980, base, 1.35)
+        for k in range(5):
+            palm(cv, -380 + k * 420 + r.uniform(-40, 40), base + 6, r.uniform(240, 330),
+                 lean=r.uniform(-0.12, 0.12), seed=10 + k, dates=False, ink_w=2.2)
+        cv.drawRect(skia.Rect.MakeLTRB(-500, base, 1600, base + 30), fill('#8a7a5a'))
+        cv.drawLine(-500, base + 30, 1600, base + 30, ink(2.5))
+
+    def ground(cv):
+        top = 1440
+        # stone street
+        cv.drawImage(tx.stone_blocks(2200, 220, bw=180, bh=70, base='#c8b08a', seed=3), -560, top)
+        cv.drawLine(-560, top, 1640, top, ink(4))
+        draw_tex_quad(cv, tx.checker_tiles(1400, 1400, size=200, c1='#e2d2b2', c2='#c8b08a'),
+                      [(-560, top + 200), (1640, top + 200), (2600, 2600), (-1500, 2600)])
+        cv.drawRect(skia.Rect.MakeLTRB(-560, top + 196, 1640, top + 214), fill('#a08a6a'))
+        cv.drawLine(-560, top + 214, 1640, top + 214, ink(3))
+        # prayer rugs in two rows on the street
+        for row, ry in enumerate((1560, 1760)):
+            w0 = 150 if row == 0 else 210
+            for k in range(5):
+                x0 = -120 + k * 300 + (40 if row == 0 else 0)
+                rug = path_poly([(x0, ry), (x0 + w0, ry), (x0 + w0 + 26, ry + 90), (x0 - 26, ry + 90)])
+                cv.drawPath(rug, fill(['#c8343c', '#2f6a5a', '#3a6ab0'][k % 3])); cv.drawPath(rug, ink(3))
+                cv.drawPath(path_poly([(x0 + 18, ry + 14), (x0 + w0 - 18, ry + 14), (x0 + w0 - 6, ry + 76), (x0 + 6, ry + 76)]),
+                            stroke('#f2e6c8', 3))
+        # a car pulled over at the left curb (cars stopped for prayer)
+        cx, cy = -320, 1520
+        body = path_smooth([(cx, cy + 40), (cx + 40, cy - 30), (cx + 140, cy - 70), (cx + 260, cy - 70),
+                            (cx + 340, cy - 20), (cx + 380, cy + 40)])
+        cv.drawPath(body, fill('#3a6ab0')); cv.drawPath(body, ink(3.5))
+        cab = path_smooth([(cx + 70, cy - 28), (cx + 150, cy - 62), (cx + 250, cy - 62), (cx + 300, cy - 28)])
+        cv.drawPath(cab, fill('#9cc4e8')); cv.drawPath(cab, ink(3))
+        for wx in (cx + 60, cx + 300):
+            cv.drawCircle(wx, cy + 42, 26, fill('#2a2230')); cv.drawCircle(wx, cy + 42, 26, ink(3))
+            cv.drawCircle(wx, cy + 42, 11, fill('#c8ccd8'))
+        # a shuttered shopfront at the right edge (shops went quiet)
+        sx, sy = 1180, 1230
+        cv.drawPath(rrect(sx, sy, 320, 210, 4), fill('#8a6a4a')); cv.drawPath(rrect(sx, sy, 320, 210, 4), ink(3.5))
+        cv.drawPath(rrect(sx + 20, sy + 60, 280, 130, 4), fill('#b8b0a0')); cv.drawPath(rrect(sx + 20, sy + 60, 280, 130, 4), ink(3))
+        for k in range(6):
+            yy = sy + 72 + k * 20
+            cv.drawLine(sx + 24, yy, sx + 296, yy, stroke('#8a8578', 3))
+        cv.drawPath(rrect(sx + 60, sy + 8, 200, 40, 4), fill('#2f6a5a')); cv.drawPath(rrect(sx + 60, sy + 8, 200, 40, 4), ink(3))
+        draw_text(cv, 'SHOP', sx + 160, sy + 38, 28, '#f2e6c8')
+        sk.lamp_post(cv, 120, top + 220, h=560, col='#2a3a4a', E=E_near, lit=night or mood in ('sunset', 'dawn'))
+        sk.lamp_post(cv, 980, top + 220, h=560, col='#2a3a4a', E=E_near, lit=night or mood in ('sunset', 'dawn'))
+        palm(cv, -230, top + 230, 900, lean=0.08, seed=2, ink_w=3.5)
+
+    def near(cv):
+        palm(cv, 1420, 2700, 1500, lean=-0.06, seed=7, ink_w=5)
+
+    return [
+        ('sky', 30.0, sky, dict(grade=False)),
+        ('far', 9.0, far, dict(lights=_lights(E_far, night), haze=0.12)),
+        ('ground', 1.0, ground, dict(lights=_lights(E_near, night or mood in ('sunset', 'dawn')))),
+        ('near', 0.6, near, dict(blur=10)),
+    ], dict(ground_y=1700)
+
+
 # =============================================================================== CLASSROOM
-def classroom(mood, board='الدرس الأول'):
+def classroom(mood, board='Lesson 1'):
     from .interiors import room_box
     m = MOODS[mood]
     night = mood in NIGHT
@@ -567,7 +675,7 @@ def classroom(mood, board='الدرس الأول'):
             cv.drawPath(ellipse(x, y, r.uniform(30, 90), r.uniform(6, 16)), fill('#ffffff', 0.04))
         draw_text(cv, board, 540, 540, 92, '#f4f2ea')
         cv.drawLine(320, 580, 760, 580, stroke('#f4f2ea', 4, 0.8))
-        draw_text(cv, '١ + ١ = ٢', 540, 700, 64, '#f2e6a0')
+        draw_text(cv, '1 + 1 = 2', 540, 700, 64, '#f2e6a0')
         cv.drawPath(rrect(170, 782, 740, 18, 3), fill('#9a7a5a')); cv.drawPath(rrect(170, 782, 740, 18, 3), ink(2.5))
         for k in range(3):
             cv.drawPath(rrect(240 + k * 40, 774, 26, 9, 3), fill(['#ffffff', '#f2c640', '#f08a8a'][k]))
@@ -577,7 +685,7 @@ def classroom(mood, board='الدرس الأول'):
         for k in range(5):
             cv.drawPath(path_smooth([(80 + k * 36, 900 + (k % 2) * 20), (100 + k * 36, 920), (90 + k * 36, 960 - (k % 3) * 10)]), fill('#6ab04a'))
         cv.drawPath(rrect(820, 870, 180, 150, 4), fill('#f8f2e2')); cv.drawPath(rrect(820, 870, 180, 150, 4), ink(3))
-        draw_text(cv, 'أ ب ت', 910, 960, 46, '#c8343c')
+        draw_text(cv, 'A B C', 910, 960, 46, '#c8343c')
         # windows on the right wall with sunlight
         for k, wy in enumerate((420,)):
             q = [(1060, wy), (1260, wy - 150), (1260, wy + 520), (1060, wy + 420)]
@@ -713,4 +821,4 @@ def rooftop(mood):
     ], dict(ground_y=1600)
 
 
-REGISTRY = {'chaikhana': chaikhana, 'souq': souq, 'shatt': shatt, 'classroom': classroom, 'rooftop': rooftop}
+REGISTRY = {'chaikhana': chaikhana, 'souq': souq, 'shatt': shatt, 'classroom': classroom, 'rooftop': rooftop, 'mosque_street': mosque_street}

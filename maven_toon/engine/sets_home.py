@@ -17,7 +17,7 @@ from . import setkit as sk
 from . import props as pr
 from .light import MOODS, halo, pool, god_rays, window_slash
 from .text import draw_text
-from .sets import Ground
+from .sets import Ground, red_line_layer
 from .outdoor import _band_painter, _sky_band
 from .interiors import room_box
 
@@ -25,11 +25,13 @@ NIGHT = ('night',)
 
 
 # =============================================================================== BEDROOM
-def bedroom(mood, mirror_text=None):
+def bedroom(mood, mirror_text=None, tally=False, cakes=None):
     """A kid's bedroom: beige walls, dark-blue curtains, window onto a brick building, wooden bed with a
     blue blanket, bedside table with a lamp, posters, rug. Actors stand y 1500-1750, z 1.0.
     set_args {"mirror_text": "..."} hangs a wall mirror above the bed with the text written on the
-    glass in black smoke (the "See you soon" beat)."""
+    glass in black smoke (the "See you soon" beat).
+    set_args {"tally": true} covers the back wall in hundreds of tally marks in Manso's handwriting
+    (the "I Only Exist While You're Watching" proof beat)."""
     m = MOODS[mood]
     night = mood in NIGHT
     E = []
@@ -42,6 +44,17 @@ def bedroom(mood, mirror_text=None):
                  right_tex=tx.wallpaper(1300, 1700, base='#d8cbab', motif='#c2b28a', stripe='#dccfae', step=90),
                  floor_tex=tx.wood_planks(1400, 1400, plank=120, base='#c8925a', seed=31, nails=False),
                  ceil_tex=tx.ceiling_tiles(1400, 1200, size=170, base='#f2ecdc'))
+        if tally:
+            # hundreds of tally marks in Manso's handwriting, covering the back wall —
+            # the proof he has lived this same video hundreds of times and forgotten each one
+            tr = rng(77)
+            for gx in range(150, 1040, 62):
+                for gy in range(300, 820, 64):
+                    jx, jy = gx + tr.uniform(-8, 8), gy + tr.uniform(-8, 8)
+                    for k in range(4):
+                        x = jx + k * 9
+                        cv.drawLine(x, jy, x + tr.uniform(-2, 2), jy + 34, stroke('#2a2232', 3.2))
+                    cv.drawLine(jx - 3, jy + 26, jx + 34, jy + 6, stroke('#2a2232', 3.2))
         # window with dark-blue curtains (brick building outside, drawn as the view)
         wx, wy, ww, wh = 620, 380, 260, 300
         sk.window(cv, wx, wy, ww, wh, frame='#f2ece0', glass='#9cc4e8', curtain='#2a3a7a', E=E, lit=night, panes=(2, 2))
@@ -116,6 +129,8 @@ def bedroom(mood, mirror_text=None):
         # a football under the bed
         cv.drawCircle(330, 1220, 34, fill('#f8f8f4')); cv.drawCircle(330, 1220, 34, ink(3.5))
         cv.drawPath(path_poly([(330, 1196), (352, 1212), (344, 1238), (316, 1238), (308, 1212)]), fill('#2a2232'))
+        for (cx_, cy_, cs, ca) in (cakes or []):
+            pr.cake(cv, cx_, cy_, s=cs, angle=ca)
 
     def lights_room(cv, mm):
         wx, wy = 750, 530
@@ -205,9 +220,10 @@ def bathroom(mood):
 
 
 # =============================================================================== FRONT-DOOR ENTRY
-def front_door(mood):
+def front_door(mood, door_open=False, birds=None):
     """The front-door entry: wooden walls, red/white checkered floor, the front door with a glass
-    pane, coat hooks with coats, doormat, potted plant. Actors stand y 1500-1750, z 1.0."""
+    pane, coat hooks with coats, doormat, potted plant. Actors stand y 1500-1750, z 1.0.
+    set_args {"door_open": true} swings the door open (warm light spills out, no lock visible)."""
     m = MOODS[mood]
     night = mood in NIGHT
     E = []
@@ -221,7 +237,20 @@ def front_door(mood):
                  floor_tex=tx.checker_tiles(1400, 1400, size=160, c1='#e8e0d0', c2='#c8343c', seed=24),
                  ceil_tex=tx.ceiling_tiles(1400, 1200, size=170, base='#e8dcc0'))
         # the front door, centre of the back wall (glass glows at night)
-        sk.door(cv, 420, 420, 240, 780, col='#7a3a2e', frame='#f2ece0', knob='#e6c25a', glass=True, E=E, lit=night)
+        if door_open:
+            # open doorway: warm evening light spills in, the leaf swung inward — no lock, no knob
+            cv.drawPath(rrect(408, 408, 264, 804, 3), fill('#f2ece0')); cv.drawPath(rrect(408, 408, 264, 804, 3), ink(4))
+            cv.drawPath(rrect(420, 420, 240, 780, 3), fill('#f2c860'))
+            cv.save(); cv.clipPath(rrect(420, 420, 240, 780, 3), doAntiAlias=True)
+            cv.drawPath(path_smooth([(420, 1200), (660, 1200), (660, 700), (540, 420), (420, 560)]), fill('#e8a040', 0.55))
+            cv.drawPath(ellipse(540, 480, 60, 60), fill('#f8e8b0'))
+            cv.restore()
+            cv.drawPath(rrect(420, 420, 240, 780, 3), ink(3.5))
+            leaf = path_poly([(420, 420), (300, 470), (300, 1170), (420, 1200)])
+            cv.drawPath(leaf, fill('#7a3a2e')); cv.drawPath(leaf, ink(3.5))
+            cv.drawPath(path_poly([(330, 480), (400, 450), (400, 1150), (330, 1140)]), fill(shade('#7a3a2e', -0.15)))
+        else:
+            sk.door(cv, 420, 420, 240, 780, col='#7a3a2e', frame='#f2ece0', knob='#e6c25a', glass=True, E=E, lit=night)
         # doormat in front of the door
         cv.drawPath(rrect(400, 1260, 280, 90, 8), fill('#8a5a3a')); cv.drawPath(rrect(400, 1260, 280, 90, 8), ink(3.5))
         draw_text(cv, 'WELCOME', 540, 1310, 34, '#f2e6c8')
@@ -243,6 +272,8 @@ def front_door(mood):
         for k in range(3):
             cv.drawCircle(730 + k * 35, 740, 6, fill('#e6c25a')); cv.drawCircle(730 + k * 35, 740, 6, ink(2))
             cv.drawPath(path_poly([(730 + k * 35 - 8, 748), (730 + k * 35 + 8, 748), (730 + k * 35, 772)]), fill('#c8ccd8'))
+        for (bx, by, bs, bc, bd) in (birds or []):
+            pr.bird(cv, bx, by, s=bs, col=bc, dir=bd)
 
     def lights_room(cv, mm):
         sk.draw_emitters(cv, [e for e in E if e['kind'] == 'window'], mm, night)
@@ -461,9 +492,10 @@ def town_aerial(mood):
 
 
 # =============================================================================== HOUSE EXTERIOR / GARDEN
-def house_exterior(mood):
+def house_exterior(mood, line_x=None):
     """A house from the front garden: orange roof, cream walls, lawn, stone path, picket fence,
-    flower beds, a big tree. Actors stand on the path/lawn, y 1500-1850, z 1.0."""
+    flower beds, a big tree. Actors stand on the path/lawn, y 1500-1850, z 1.0.
+    set_args {"line_x": <set px>} adds the erasing red line (void on its right)."""
     m = MOODS[mood]
     night = mood in NIGHT
     vx, h0 = 540, 880
@@ -559,6 +591,8 @@ def house_exterior(mood):
             cv.drawCircle(900 + k * 70, 2080 + (k % 2) * 40, 26, fill(fc))
             cv.drawCircle(900 + k * 70, 2080 + (k % 2) * 40, 26, ink(3))
     layers.append(('near', 0.55, near, dict(blur=9)))
+    if line_x is not None:
+        layers.append(red_line_layer(line_x))
     return layers, dict(ground=G, ground_y=1600, h0=h0, vx=vx)
 
 
@@ -628,7 +662,7 @@ def moon_surface(mood):
 
 
 # =============================================================================== SCHOOL CLASSROOM (bright, English)
-def school_classroom(mood, board='Welcome!'):
+def school_classroom(mood, board='Welcome!', birds=None):
     """A bright modern classroom: whiteboard with English marker writing (set_args {"board": "..."}),
     rows of desks, teacher's desk, big sunny windows, alphabet and number posters, wall clock.
     Teachers stand x 500-850 y 1300-1360 scale 0.85; students y 1700-1900 scale 1.0."""
@@ -674,6 +708,8 @@ def school_classroom(mood, board='Welcome!'):
         cv.drawPath(rrect(310, 980, 460, 30, 6), fill('#d8a860')); cv.drawPath(rrect(310, 980, 460, 30, 6), ink(4))
         cv.drawPath(rrect(400, 940, 90, 40, 4), fill('#3a6ab0')); cv.drawPath(rrect(400, 940, 90, 40, 4), ink(3))
         sk.plant_pot(cv, 680, 980, s=0.9)
+        for (bx, by, bs, bc, bd) in (birds or []):
+            pr.bird(cv, bx, by, s=bs, col=bc, dir=bd)
 
     def desks(cv):
         for row, (y, s) in enumerate(((1560, 0.8), (1820, 1.0))):
@@ -707,9 +743,10 @@ def school_classroom(mood, board='Welcome!'):
 
 
 # =============================================================================== PARK
-def park(mood):
+def park(mood, line_x=None, cakes=None):
     """A town park: lawn, a winding dirt path, a pond with lily pads, a wooden bench, a big round tree,
-    swings, flower beds, a lamp post. Actors stand y 1500-1900, z 1.0."""
+    swings, flower beds, a lamp post. Actors stand y 1500-1900, z 1.0.
+    set_args {"line_x": <set px>} adds the erasing red line (void on its right)."""
     m = MOODS[mood]
     night = mood in NIGHT
     vx, h0 = 540, 880
@@ -815,6 +852,15 @@ def park(mood):
             cv.drawCircle(880 + k * 60, 2080 + (k % 2) * 40, 24, fill(fc))
             cv.drawCircle(880 + k * 60, 2080 + (k % 2) * 40, 24, ink(3))
     layers.append(('near', 0.55, near, dict(blur=9)))
+    if cakes:
+        def cakes_paint(cv, _cakes=cakes):
+            for (cx_, cy_, cs, ca) in _cakes:
+                pr.cake(cv, cx_, cy_, s=cs, angle=ca)
+        # z=1.0: same depth as the ground+actors, so stable-sort keeps list order
+        # (ground, cakes, actors) and the lawn no longer paints over the cakes.
+        layers.append(('cakes', 1.0, cakes_paint, dict()))
+    if line_x is not None:
+        layers.append(red_line_layer(line_x))
     return layers, dict(ground=G, ground_y=1700, h0=h0, vx=vx)
 
 
@@ -895,6 +941,194 @@ def mirror_maze(mood, dark=False):
     ], dict(ground_y=1500)
 
 
+# =============================================================================== BILLBOARD (screen-time counter)
+def billboard(mood):
+    """A giant glowing billboard on the town's main street at night: a huge digital counter
+    reading 3:47:12 under a SCREEN TIME header. Added 2026-11-27 for "We Can See You".
+    Actors stand y 1500-1850, z 1.0."""
+    m = MOODS[mood]
+    night = mood in NIGHT
+    E = []
+
+    def sky(cv):
+        p = skia.Paint(AntiAlias=True)
+        p.setShader(lin_grad((0, 0), (0, 1100), [argb('#0e0e22'), argb('#23234a')]))
+        cv.drawRect(skia.Rect.MakeXYWH(-200, -200, 1500, 1400), p)
+        r = rng(5)
+        for k in range(90):
+            sx, sy = r.uniform(0, 1080), r.uniform(0, 700)
+            cv.drawCircle(sx, sy, r.uniform(1.5, 3.5), fill('#ffffff', r.uniform(0.4, 0.95)))
+        cv.drawCircle(880, 170, 55, fill('#f2ead0')); cv.drawCircle(880, 170, 55, ink(3))
+        cv.drawCircle(860, 155, 12, fill('#d8cba8', 0.7)); cv.drawCircle(895, 185, 8, fill('#d8cba8', 0.7))
+
+    def main(cv):
+        # far building silhouettes with a few lit windows
+        for (bx, bw, bh, col) in ((40, 180, 420, '#232338'), (260, 200, 520, '#1c1c30'),
+                                  (760, 190, 460, '#232338'), (940, 140, 380, '#1c1c30')):
+            cv.drawPath(rrect(bx, 1180 - bh, bw, bh, 6), fill(col))
+            cv.drawPath(rrect(bx, 1180 - bh, bw, bh, 6), ink(3))
+            for wy in range(1180 - bh + 60, 1160, 110):
+                for wx in (bx + 30, bx + bw - 60):
+                    cv.drawPath(rrect(wx, wy, 30, 44, 3), fill('#ffd890' if night else '#3a3a55', 0.9))
+        # street ground
+        cv.drawPath(rrect(-200, 1180, 1500, 900, 0), fill('#38324a'))
+        for k in range(12):
+            cv.drawLine(-200 + k * 130, 1180, -140 + k * 130, 2080, stroke('#2c2740', 4))
+        for k in range(6):
+            cv.drawLine(-200, 1300 + k * 130, 1300, 1300 + k * 130, stroke('#2c2740', 4))
+        # billboard posts
+        for px in (300, 780):
+            cv.drawPath(rrect(px - 14, 1060, 28, 430, 6), fill('#5a3a2a'))
+            cv.drawPath(rrect(px - 14, 1060, 28, 430, 6), ink(4))
+        # the glowing billboard board
+        cv.drawPath(rrect(120, 330, 840, 640, 24), fill('#141428'))
+        cv.drawPath(rrect(120, 330, 840, 640, 24), ink(6))
+        cv.drawPath(rrect(140, 350, 800, 600, 16), stroke('#f2c640', 5))
+        draw_text(cv, 'SCREEN TIME', 540, 440, 62, '#f2c640')
+        pr.counter_display(cv, 540, 700, digits='3:47:12', s=1.0)
+        draw_text(cv, "YOU'VE BEEN SCROLLING", 540, 900, 38, '#e8e8f0')
+        # lamp post left, small tree right
+        sk.lamp_post(cv, 90, 1520, 380, E=E, scale=1.0, lit=night)
+        sk.tree(cv, 1010, 1580, 260, col='#2f6a34', seed=3)
+
+    def lights_main(cv, mm):
+        sk.draw_emitters(cv, E, mm, night)
+
+    def near(cv):
+        cv.drawPath(path_poly([(-300, 1920), (500, 1840), (700, 2600), (-300, 2600)]), fill('#14141e'))
+        cv.drawPath(path_poly([(1380, 1920), (760, 1880), (900, 2600), (1700, 2600)]), fill('#14141e'))
+
+    return [
+        ('sky', 30.0, sky, dict(grade=False)),
+        ('main', 1.0, main, dict(lights=lights_main)),
+        ('near', 0.6, near, dict(blur=10)),
+    ], dict(ground_y=1600)
+
+
+# =============================================================================== VIEWER WINDOW (the viewer's room)
+def viewer_window(mood):
+    """Night: the town's rooftops below, and a big glowing window floating in the sky above them —
+    a little window into the viewer's dark room: a ceiling with a crack, a charger held together
+    with tape, a phone glow. Added 2026-11-27 for "We Can See You". Actors stand y 1500-1850, z 1.0."""
+    m = MOODS[mood]
+    night = mood in NIGHT
+    E = []
+
+    def sky(cv):
+        p = skia.Paint(AntiAlias=True)
+        p.setShader(lin_grad((0, 0), (0, 1100), [argb('#0c0c20'), argb('#1e1e44')]))
+        cv.drawRect(skia.Rect.MakeXYWH(-200, -200, 1500, 1400), p)
+        r = rng(11)
+        for k in range(110):
+            sx, sy = r.uniform(0, 1080), r.uniform(0, 800)
+            cv.drawCircle(sx, sy, r.uniform(1.5, 3.5), fill('#ffffff', r.uniform(0.4, 0.95)))
+        cv.drawCircle(140, 150, 48, fill('#f2ead0')); cv.drawCircle(140, 150, 48, ink(3))
+        cv.drawCircle(125, 138, 10, fill('#d8cba8', 0.7)); cv.drawCircle(155, 165, 7, fill('#d8cba8', 0.7))
+
+    def main(cv):
+        # town rooftops along the bottom
+        for (bx, bw, bh, col, win) in ((20, 240, 260, '#1e1c30', True), (300, 220, 320, '#232338', False),
+                                       (560, 260, 280, '#1e1c30', True), (860, 220, 340, '#232338', True)):
+            cv.drawPath(rrect(bx, 1500 - bh, bw, bh + 500, 6), fill(col))
+            cv.drawPath(path_poly([(bx - 10, 1500 - bh), (bx + bw / 2, 1500 - bh - 130), (bx + bw + 10, 1500 - bh)]),
+                        fill(shade(col, -0.25)))
+            cv.drawPath(path_poly([(bx - 10, 1500 - bh), (bx + bw / 2, 1500 - bh - 130), (bx + bw + 10, 1500 - bh)]), ink(3))
+            if win:
+                cv.drawPath(rrect(bx + bw / 2 - 25, 1500 - bh + 80, 50, 66, 4), fill('#ffd890', 0.95))
+        # the glowing window frame
+        cv.drawPath(rrect(170, 220, 740, 900, 28), fill('#8a6a2a'))
+        cv.drawPath(rrect(170, 220, 740, 900, 28), ink(6))
+        # inside the window: the viewer's dark room
+        cv.drawPath(rrect(195, 245, 690, 850, 18), fill('#241f38'))
+        # ceiling strip at the top of the room + the crack in it
+        cv.drawPath(rrect(195, 245, 690, 130, 0), fill('#3a3050'))
+        cv.drawPath(path_poly([(300, 250), (360, 300), (330, 330), (420, 355), (470, 320), (560, 360), (640, 335),
+                               (700, 365)], close=False), stroke('#14101e', 9))
+        cv.drawPath(path_poly([(470, 320), (500, 355), (540, 350)], close=False), stroke('#14101e', 5))
+        # charger cable hanging from the ceiling, taped together in the middle
+        cv.drawPath(path_smooth([(540, 375), (505, 520), (575, 660), (540, 800)], close=False), stroke('#14101e', 13))
+        cv.drawPath(path_smooth([(540, 375), (505, 520), (575, 660), (540, 800)], close=False), stroke('#55555f', 5))
+        for (tx_, ty, tw, th, rot) in ((495, 560, 96, 36, -12), (505, 660, 96, 36, 10)):
+            cv.save(); cv.translate(tx_ + tw / 2, ty + th / 2); cv.rotate(rot)
+            cv.drawPath(rrect(-tw / 2, -th / 2, tw, th, 8), fill('#9aa0a8'))
+            cv.drawPath(rrect(-tw / 2, -th / 2, tw, th, 8), ink(3))
+            cv.restore()
+        # plug at the end of the cable
+        cv.drawPath(rrect(520, 800, 42, 62, 8), fill('#e8e8ea')); cv.drawPath(rrect(520, 800, 42, 62, 8), ink(3))
+        cv.drawLine(532, 862, 532, 884, stroke('#c8ccd8', 5)); cv.drawLine(552, 862, 552, 884, stroke('#c8ccd8', 5))
+        # bed corner (bottom-left of the room) + phone glow (bottom-right)
+        cv.drawPath(rrect(195, 960, 300, 135, 10), fill('#3a6ab0')); cv.drawPath(rrect(195, 960, 300, 135, 10), ink(3))
+        cv.drawPath(rrect(215, 925, 120, 55, 16), fill('#ffffff')); cv.drawPath(rrect(215, 925, 120, 55, 16), ink(3))
+        cv.drawCircle(770, 1010, 70, fill('#bfe0f0', 0.30))
+        cv.drawPath(rrect(735, 960, 70, 110, 10), fill('#101018')); cv.drawPath(rrect(735, 960, 70, 110, 10), ink(3))
+        cv.drawPath(rrect(745, 972, 50, 86, 6), fill('#9fd0e8', 0.85))
+        # label under the window
+        draw_text(cv, 'YOUR ROOM', 540, 1210, 46, '#f2c640')
+
+    def lights_main(cv, mm):
+        sk.draw_emitters(cv, E, mm, night)
+
+    def near(cv):
+        cv.drawPath(path_poly([(-300, 1920), (520, 1840), (700, 2600), (-300, 2600)]), fill('#101018'))
+        cv.drawPath(path_poly([(1380, 1920), (740, 1880), (900, 2600), (1700, 2600)]), fill('#101018'))
+
+    return [
+        ('sky', 30.0, sky, dict(grade=False)),
+        ('main', 1.0, main, dict(lights=lights_main)),
+        ('near', 0.6, near, dict(blur=10)),
+    ], dict(ground_y=1600)
+
+
+def screen_edge(mood):
+    """Inside the video looking out at the viewer: a huge glass pane fills the frame — the
+    screen edge between Manso's world and the viewer. On the far side of the glass, high up
+    and out of reach, floats the red like-button heart. Added 2026-11-27 for 'I Only Exist
+    While You're Watching'. Actors stand y 1500-1850, z 1.0."""
+    def back(cv):
+        p = skia.Paint(AntiAlias=True)
+        p.setShader(lin_grad((0, 0), (0, 1920), [argb('#0e0c1e'), argb('#1a1426')]))
+        cv.drawRect(skia.Rect.MakeXYWH(-200, -200, 1500, 2400), p)
+        r = rng(5)
+        for k in range(60):
+            cv.drawCircle(r.uniform(0, 1080), r.uniform(0, 900), r.uniform(1.5, 3),
+                          fill('#ffffff', r.uniform(0.15, 0.5)))
+
+    def main(cv):
+        # the floor Manso stands on
+        cv.drawPath(rrect(-200, 1480, 1500, 500, 0), fill('#14101e'))
+        cv.drawLine(-200, 1480, 1300, 1480, stroke('#2a2232', 4))
+        # the glass pane: pale-blue tint, bright frame, diagonal glare streaks
+        cv.drawPath(rrect(70, 130, 940, 1330, 26), fill('#9cc4e8', 0.45))
+        cv.drawPath(rrect(70, 130, 940, 1330, 26), ink(5))
+        cv.drawPath(rrect(84, 144, 912, 1302, 20), stroke('#cfe4f8', 3))
+        # small glass-shine marks so the pane reads as glass, not flat sky
+        for sx, sy, sr in [(240, 420, 26), (300, 900, 18), (880, 760, 22), (180, 1180, 16)]:
+            cv.drawPath(ellipse(sx, sy, sr, sr * 0.45), fill('#ffffff', 0.22))
+        cv.drawPath(path_poly([(180, 1460), (520, 130), (620, 130), (280, 1460)]), fill('#ffffff', 0.14))
+        cv.drawPath(path_poly([(420, 1460), (700, 130), (750, 130), (470, 1460)]), fill('#ffffff', 0.08))
+        # on the far side of the glass, high up and out of reach: the like-button heart
+        hx, hy = 740, 590
+        cv.drawCircle(hx, hy, 150, fill('#c8343c', 0.20))
+        cv.drawCircle(hx - 45, hy - 25, 58, fill('#e8352e'))
+        cv.drawCircle(hx + 45, hy - 25, 58, fill('#e8352e'))
+        cv.drawPath(path_poly([(hx - 100, hy - 5), (hx + 100, hy - 5), (hx, hy + 115)]), fill('#e8352e'))
+        cv.drawPath(path_poly([(hx, hy + 115), (hx + 100, hy - 5), (hx + 98, hy - 60), (hx + 55, hy - 92),
+                               (hx, hy - 52), (hx - 55, hy - 92), (hx - 98, hy - 60), (hx - 100, hy - 5)]),
+                    stroke('#1b1220', 4))
+        cv.drawPath(ellipse(hx - 45, hy - 45, 22, 12), fill('#ffffff', 0.55))
+        draw_text(cv, 'LIKE', hx, hy + 185, 44, col='#f4f0e8')
+
+    def near(cv):
+        cv.drawPath(path_poly([(-300, 1920), (520, 1840), (700, 2600), (-300, 2600)]), fill('#0c0a14'))
+        cv.drawPath(path_poly([(1380, 1920), (740, 1880), (900, 2600), (1700, 2600)]), fill('#0c0a14'))
+
+    return [
+        ('back', 2.0, back, dict(grade=False)),
+        ('main', 1.0, main, dict()),
+        ('near', 0.6, near, dict(blur=10)),
+    ], dict(ground_y=1700)
+
+
 REGISTRY = {
     'bedroom': bedroom,
     'bathroom': bathroom,
@@ -906,4 +1140,7 @@ REGISTRY = {
     'school_classroom': school_classroom,
     'park': park,
     'mirror_maze': mirror_maze,
+    'billboard': billboard,
+    'viewer_window': viewer_window,
+    'screen_edge': screen_edge,
 }

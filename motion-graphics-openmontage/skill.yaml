@@ -1,0 +1,5 @@
+name: motion-graphics-openmontage
+title: Motion Graphics (OpenMontage / Hyperframes)
+description: Short, design-led, unnarrated motion graphics (kinetic type, stat count-ups, charts, logo stings, lower thirds) built with Hyperframes from a shot plan. Source: openmontageinc/openmontage, https://github.com/openmontageinc/openmontage.
+category: Work and knowledge
+include_in_prompt: true

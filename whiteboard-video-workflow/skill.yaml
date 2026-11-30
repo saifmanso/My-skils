@@ -1,0 +1,5 @@
+name: whiteboard-video-workflow
+title: Whiteboard Video Workflow
+description: End-to-end workflow that turns an SRT subtitle file into a complete whiteboard animation video via storyboard parsing, image generation and video generation. Source: yangagent/whiteboard-animation-skill, https://github.com/yangagent/whiteboard-animation-skill.
+category: Work and knowledge
+include_in_prompt: true

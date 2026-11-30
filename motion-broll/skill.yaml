@@ -1,0 +1,5 @@
+name: motion-broll
+title: Motion B-Roll
+description: Turn a talking-head video and its transcript into word-timed motion-graphic B-roll clips in one continuous morphing-shape style. Source: barty-bart/motion-graphics, https://github.com/barty-bart/motion-graphics.
+category: Work and knowledge
+include_in_prompt: true

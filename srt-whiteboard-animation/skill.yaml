@@ -1,0 +1,5 @@
+name: srt-whiteboard-animation
+title: SRT Whiteboard Animation
+description: Turn SRT subtitles into warm-paper whiteboard hand-drawn animations with flowing stream pen strokes, region masking, a preview stage and MP4 rendering. Source: geeklee/srt-whiteboard-animation, https://github.com/geeklee/srt-whiteboard-animation.
+category: Work and knowledge
+include_in_prompt: true

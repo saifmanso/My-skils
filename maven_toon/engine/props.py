@@ -132,6 +132,53 @@ def sign_board(cv, x, y, text, s=1.0, col='#2f4a3a', txt='#f2c640', post=True, a
     cv.restore()
 
 
+def thought_bubble(cv, x, y, text, s=1.0, face=None, alpha=0.94):
+    """A classic thought bubble floating above a character's head: semi-transparent
+    white cloud with a trail of small circles leading down toward the thinker.
+    (x, y) = bubble centre in plane coords. text = short line inside (Poppins
+    ExtraBold, ink). face='ember' draws a mini Ember head above the text.
+    Reusable: scenes declare bubbles in storyboard.json, render.py draws them."""
+    cv.save(); cv.translate(x, y); cv.scale(s, s)
+    size = 62
+    w = text_width(text, size)
+    while w > 700 and size > 34:
+        size -= 4
+        w = text_width(text, size)
+    bw = w + 120
+    bh = 300 if face else 170
+    white = fill('#ffffff', alpha)
+    # cloud body: rounded rect + bumps on top so it reads as a cloud, not a box
+    body = rrect(-bw / 2, -bh / 2, bw, bh, 70)
+    cv.drawPath(body, white); cv.drawPath(body, ink(6))
+    for dx, dy, rr in ((-bw / 2 + 90, -bh / 2 - 6, 52), (-bw / 2 + 240, -bh / 2 - 26, 60),
+                       (bw / 2 - 220, -bh / 2 - 22, 56), (bw / 2 - 90, -bh / 2 - 4, 48)):
+        cv.drawCircle(dx, dy, rr, white)
+        cv.drawPath(skia.Path().addCircle(dx, dy, rr), ink(5))
+    # trail of circles down toward the thinker's head
+    for dx, dy, rr in ((0, bh / 2 + 34, 24), (8, bh / 2 + 84, 16), (14, bh / 2 + 122, 10)):
+        cv.drawCircle(dx, dy, rr, white); cv.drawCircle(dx, dy, rr, ink(4.5))
+    if face == 'ember':
+        # mini Ember head: bigger face, silver hair as a cap over the top of the
+        # face (never covering the eyes), a thin ponytail sweeping up-right, blue eyes
+        hy = -bh / 2 + 102
+        cv.drawPath(ellipse(0, hy, 64, 66), fill('#f6f1ea')); cv.drawPath(ellipse(0, hy, 64, 66), ink(5))
+        # no ponytail at this size: every sweep read as an ear/antenna. Silver hair
+        # cap + blue eyes + the name below identify her; her full ponytail shows
+        # on the real Ember in the classroom scenes.
+        hair = path_smooth([(-64, hy + 6), (-60, hy - 52), (-22, hy - 70), (22, hy - 70), (60, hy - 52),
+                            (64, hy + 6), (40, hy - 14), (0, hy - 22), (-40, hy - 14)])
+        cv.drawPath(hair, fill('#d8dce6')); cv.drawPath(hair, ink(4.5))
+        for ex in (-23, 23):
+            cv.drawCircle(ex, hy + 12, 9, fill('#2563eb'))
+            cv.drawCircle(ex, hy + 12, 5, fill(INK))
+            cv.drawCircle(ex - 3, hy + 8, 2.5, fill('#ffffff', 0.95))
+        cv.drawPath(path_smooth([(-16, hy + 40), (0, hy + 48), (16, hy + 40)], close=False), stroke(INK, 4))
+        draw_text(cv, text, 0, bh / 2 - 26, size, '#1b1220')
+    else:
+        draw_text(cv, text, 0, 22, size, '#1b1220')
+    cv.restore()
+
+
 def counter_display(cv, x, y, digits='318', s=1.0, label=None):
     """Chalk number slate in a wooden frame (the 'number' prop)."""
     cv.save(); cv.translate(x, y); cv.scale(s, s)
@@ -171,3 +218,115 @@ def cross_section(cv, x, y, w, h, layers=(('#6ab04a', 0.1), ('#8a5a3a', 0.35), (
 def calendar_page(cv, x, y, month, day, s=1.0):
     from .setkit import calendar
     calendar(cv, x - 110 * s, y - 140 * s, 220 * s, 280 * s, month, day)
+
+
+def bike(cv, x, y, s=1.0, col='#c8343c', note=None):
+    """A side-view cartoon bicycle standing on the ground at (x, y) (ground contact),
+    facing right. ~440 px wide at s=1.0. Drawn from scratch for the kindness story
+    (Manso's bike, fixed overnight — the chain is visibly back on). If note is given,
+    a little white note card sits on the saddle with the text on it."""
+    cv.save(); cv.translate(x, y); cv.scale(s, s)
+    R = 90.0
+    WB = 130.0
+    rear = (-WB, -R); front = (WB, -R)
+    for hx, hy in (rear, front):
+        cv.drawPath(ellipse(hx, hy, R, R), fill('#2a2a3a'))
+        cv.drawPath(ellipse(hx, hy, R, R), ink(5))
+        cv.drawPath(ellipse(hx, hy, R - 14, R - 14), fill('#f2ede0'))
+        cv.drawPath(ellipse(hx, hy, R - 14, R - 14), ink(3))
+        for k in range(6):
+            a = math.pi * k / 3.0
+            cv.drawLine(hx, hy, hx + (R - 18) * math.cos(a), hy + (R - 18) * math.sin(a), stroke('#8a8a9a', 3))
+        cv.drawPath(ellipse(hx, hy, 10, 10), fill('#3a3a4a'))
+        cv.drawPath(ellipse(hx, hy, 10, 10), ink(2.5))
+    seat = (-40.0, -200.0); head = (108.0, -172.0); crank = (0.0, -88.0)
+    for p0, p1 in ((rear, seat), (seat, head), (head, front), (seat, crank), (crank, head), (crank, rear)):
+        cv.drawLine(p0[0], p0[1], p1[0], p1[1], ink(13))
+        cv.drawLine(p0[0], p0[1], p1[0], p1[1], stroke(col, 9))
+    cv.drawLine(crank[0], crank[1] - 16, rear[0], rear[1] - 8, stroke('#3a3a4a', 4))
+    cv.drawLine(crank[0], crank[1] + 16, rear[0], rear[1] + 8, stroke('#3a3a4a', 4))
+    cv.drawPath(ellipse(crank[0], crank[1], 24, 24), fill('#e8b040'))
+    cv.drawPath(ellipse(crank[0], crank[1], 24, 24), ink(3))
+    cv.drawLine(crank[0], crank[1], crank[0] + 26, crank[1] + 30, stroke('#3a3a4a', 6))
+    cv.drawLine(crank[0], crank[1], crank[0] - 26, crank[1] - 30, stroke('#3a3a4a', 6))
+    cv.drawLine(seat[0], seat[1], seat[0], seat[1] + 10, stroke('#3a3a4a', 6))
+    cv.drawPath(rrect(seat[0] - 42, seat[1] - 18, 84, 20, 9), fill('#5a3a2a'))
+    cv.drawPath(rrect(seat[0] - 42, seat[1] - 18, 84, 20, 9), ink(3))
+    cv.drawLine(head[0], head[1], head[0] + 6, head[1] - 34, stroke('#3a3a4a', 8))
+    cv.drawLine(head[0] - 26, head[1] - 38, head[0] + 30, head[1] - 30, stroke('#3a3a4a', 8))
+    if note:
+        # little white note card tucked on the saddle, tilted, two lines
+        cv.save(); cv.translate(seat[0], seat[1] - 78); cv.rotate(-6)
+        cv.drawPath(rrect(-105, -52, 210, 104, 12), fill('#f8f4e8'))
+        cv.drawPath(rrect(-105, -52, 210, 104, 12), ink(4))
+        lines = note.split('|') if '|' in note else [note]
+        for i, ln in enumerate(lines[:2]):
+            draw_text(cv, ln, 0, -14 + i * 34, 30, '#2a2a3a')
+        cv.restore()
+    cv.restore()
+
+
+def _star_points(cx, cy, r_out, r_in, rot=-math.pi / 2):
+    pts = []
+    for k in range(10):
+        r = r_out if k % 2 == 0 else r_in
+        a = rot + k * math.pi / 5
+        pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    return pts
+
+
+def star(cv, x, y, s=1.0, col='#f2d48a', trail=False):
+    """A big glowing five-point cartoon star centred on (x, y), ~150 px at s=1.0.
+    trail=True adds motion streaks (a falling star). Drawn from scratch for the
+    stars story (a star that falls into the town square and fits in a pocket)."""
+    cv.save(); cv.translate(x, y); cv.scale(s, s)
+    if trail:
+        for k in range(3):
+            cv.drawLine(-30 - k * 46, 26 + k * 18, -70 - k * 46, 44 + k * 18,
+                        stroke('#f2d48a', 7 - k * 2, 0.75 - k * 0.2))
+    cv.drawCircle(0, 0, 105, fill('#f2d48a', 0.25))
+    cv.drawCircle(0, 0, 80, fill('#f2d48a', 0.35))
+    pts = _star_points(0, 0, 72, 30)
+    cv.drawPath(path_poly(pts), fill(col))
+    cv.drawPath(path_poly(pts), ink(4))
+    cv.drawPath(path_poly(_star_points(-14, -14, 22, 9)), fill('#ffffff', 0.7))
+    cv.restore()
+
+
+def bird(cv, x, y, s=1.0, col='#2a2a3a', dir=1, wing=0.35):
+    """A small cartoon bird in flight, ~140 px at s=1.0, facing dir.
+    col: dark '#2a2a3a' for the mean-word bird, white '#f8f6f0' for the sorry bird.
+    wing 0..1 raises the wings (0.35 = mid-flap). Drawn from scratch for the
+    words-become-birds story."""
+    cv.save(); cv.translate(x, y); cv.scale(s * dir, s)
+    body = path_smooth([(-58, 0), (-30, -26), (20, -28), (56, -6), (40, 14), (-10, 20), (-48, 12)])
+    cv.drawPath(body, fill(col)); cv.drawPath(body, ink(4))
+    wy = -30 - wing * 34
+    wpath = path_smooth([(-34, -8), (-10, wy), (26, wy + 6), (6, -2), (-16, 2)])
+    cv.drawPath(wpath, fill(shade(col, -0.18))); cv.drawPath(wpath, ink(3))
+    tpath = path_poly([(-52, -4), (-84, -18), (-78, 2), (-86, 10), (-50, 8)])
+    cv.drawPath(tpath, fill(shade(col, -0.12))); cv.drawPath(tpath, ink(3))
+    cv.drawCircle(44, -18, 20, fill(col)); cv.drawCircle(44, -18, 20, ink(3.5))
+    cv.drawPath(path_poly([(60, -24), (84, -14), (60, -8)]), fill('#e8a83a'))
+    cv.drawPath(path_poly([(60, -24), (84, -14), (60, -8)]), ink(3))
+    cv.drawCircle(48, -24, 4.5, fill('#ffffff' if col != '#f8f6f0' else '#2a2a3a'))
+    cv.restore()
+
+
+def cake(cv, x, y, s=1.0, angle=0):
+    """A whole frosted layer cake on a plate, centred on (x, y) (plate contact),
+    ~210 px wide at s=1.0. Drawn from scratch for the stars story (the biggest
+    cake in the world, then a whole room full of them)."""
+    cv.save(); cv.translate(x, y); cv.rotate(angle); cv.scale(s, s)
+    cv.drawPath(ellipse(0, 0, 105, 16), fill('#f8f4ec')); cv.drawPath(ellipse(0, 0, 105, 16), ink(4))
+    cv.drawPath(rrect(-80, -96, 160, 96, 10), fill('#f2c9d8')); cv.drawPath(rrect(-80, -96, 160, 96, 10), ink(4))
+    cv.drawPath(rrect(-80, -96, 160, 26, 10), fill('#ffffff')); cv.drawPath(rrect(-80, -96, 160, 26, 10), ink(3))
+    for kx in (-52, -18, 16, 50):
+        cv.drawCircle(kx, -66, 9, fill('#e8a83a')); cv.drawCircle(kx, -66, 9, ink(2.5))
+    cv.drawPath(path_smooth([(-80, -70), (-60, -58), (-40, -70), (-20, -58), (0, -70), (20, -58), (40, -70), (60, -58), (80, -70)],
+                close=False), stroke('#c8343c', 4))
+    for cx_ in (-56, 0, 56):
+        cv.drawLine(cx_, -96, cx_, -128, stroke('#f2ece0', 6))
+        cv.drawPath(path_poly([(cx_ - 9, -128), (cx_, -152), (cx_ + 9, -128)]), fill('#f2a0c8'))
+        cv.drawPath(path_poly([(cx_ - 9, -128), (cx_, -152), (cx_ + 9, -128)]), ink(3))
+    cv.restore()

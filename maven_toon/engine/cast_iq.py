@@ -94,6 +94,9 @@ ARCHETYPES = {
     'baker':     dict(torso='#f4f0e8', accent='#c8343c', pants='#6a6a7a', shoes='#2a2230', hat='toque',
                       parts=['shirt_v', 'apron'], prop=None, hair='short_black', moustache=True,
                       moustache_col='#2e2430', width=1.1),   # white shirt, flour apron, chef's toque
+    'mayor':     dict(torso='#2a2a3a', accent='#c8343c', pants='#2a2a3a', shoes='#2a2230', hat=None,
+                      parts=['collar', 'center_buttons'], prop=None, hair='slick_grey', moustache=True,
+                      moustache_col='#e8e8e8', width=1.15),  # town mayor: dark suit, red accent, grey hair + moustache
     'twin':      dict(torso='#ffffff', accent='#1e3a8a', pants='#6a6e7a', shoes='#2a2230', hat=None,
                       parts=['collar', 'center_buttons', 'straps'], hair='swoop_blond_l', prop=None,
                       shirt_text='MANSO', backpack='#1e3a8a', black_eyes=True,
@@ -157,6 +160,22 @@ def hat(x, sp, hx, hy, h, wob):
         band = path_smooth([(hx + fo * 0.6 - 76, hy - 20), (hx + fo * 0.6 - 40, hy - 70), (hx + fo * 0.6, hy - 80),
                             (hx + fo * 0.6 + 40, hy - 70), (hx + fo * 0.6 + 76, hy - 20)], close=False)
         cv.drawPath(band, stroke(x.g(shade(col, -0.18)), 7))      # the folded edge framing the face
+        return True
+    if h == 'cap':
+        # plain baseball cap: low dome + short brim pointing the facing way (thoughts-float story)
+        c = sp.get('accent', '#c8343c')
+        cap = skia.Path(); cap.addArc(skia.Rect.MakeLTRB(hx - 85, hy - 128, hx + 85, hy - 16), 180, 180); cap.close()
+        cv.drawPath(cap, x.f(c))
+        cv.save(); cv.clipPath(cap, doAntiAlias=True)
+        cv.drawPath(path_smooth([(hx - 85, hy - 70), (hx, hy - 108), (hx + 85, hy - 70)], close=False),
+                    stroke(x.g(shade(c, 0.25)), 5))
+        cv.restore()
+        cv.drawPath(cap, ink(6))
+        d = sp.get('dir', 1)
+        brim = path_smooth([(hx + d * 28, hy - 52), (hx + d * 132, hy - 56), (hx + d * 138, hy - 30),
+                            (hx + d * 30, hy - 26)])
+        cv.drawPath(brim, x.f(shade(c, -0.12))); cv.drawPath(brim, ink(5))
+        cv.drawCircle(hx, hy - 128, 8, x.f(shade(c, -0.2))); cv.drawCircle(hx, hy - 128, 8, ink(4))
         return True
     if h == 'kufi':
         c = '#f4f0e6'
@@ -429,6 +448,25 @@ def prop(x, kind, ang):
             cv.drawPath(rrect(-10, 10, 80, 40, 4), x.f('#7ab07a')); cv.drawPath(rrect(-10, 10, 80, 40, 4), ink(3))
             cv.drawCircle(30, 30, 10, stroke(x.g('#3a6a3a'), 3))
             cv.restore()
+    elif kind == 'cake':                                          # a slice of frosted cake, held up
+        cv.rotate(ang)
+        cv.drawPath(ellipse(0, 6, 62, 10), x.f('#f8f4ec')); cv.drawPath(ellipse(0, 6, 62, 10), ink(3.5))
+        sl = path_poly([(-52, 0), (52, 0), (0, -84)])
+        cv.drawPath(sl, x.f('#f2c9d8')); cv.drawPath(sl, ink(4))
+        cv.drawPath(path_poly([(-52, 0), (0, -84), (-18, -58), (-40, -20)]), x.f('#ffffff'))
+        cv.drawCircle(0, -84, 10, x.f('#c8343c')); cv.drawCircle(0, -84, 10, ink(3))
+    elif kind == 'star':                                          # a glowing star, held in the palm
+        # NOTE: hold_item() raises every prop by -60 before calling prop(), so draw
+        # the star 40 BELOW the prop origin to land it 20 above the fist, cupped in
+        # the palm (a star drawn at (0,0) here would float up at cheek height).
+        cv.rotate(ang)
+        cv.drawCircle(0, 40, 50, x.f('#f2d48a', 0.3))
+        pts = []
+        for k in range(10):
+            r = 42 if k % 2 == 0 else 17
+            a = -math.pi / 2 + k * math.pi / 5
+            pts.append((r * math.cos(a), 40 + r * math.sin(a)))
+        cv.drawPath(path_poly(pts), x.f('#f2d48a')); cv.drawPath(path_poly(pts), ink(4))
     else:
         return False
     return True
@@ -476,7 +514,7 @@ def hold_item(name):
             cv.save(); cv.translate(0, -60)
             prop(x, name, 0)
             cv.restore()
-    return fn if name in ('tea', 'tray', 'teapot', 'book', 'phone', 'ball', 'samoon', 'money', 'dates', 'misbaha', 'spoon', 'golden_spoon', 'canvas', 'paintbox') else None
+    return fn if name in ('tea', 'tray', 'teapot', 'book', 'phone', 'ball', 'samoon', 'money', 'dates', 'misbaha', 'spoon', 'golden_spoon', 'canvas', 'paintbox', 'cake', 'star') else None
 
 
 # --------------------------------------------------------------------------------------------- animals

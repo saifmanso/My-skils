@@ -79,11 +79,41 @@ class Runtime:
             for c in cs:
                 L.live.append(self._actor_fn(sc, c))
             layers.append(L)
+        bubbles = sc.get('bubbles') or []
+        if bubbles:
+            # thought bubbles float above a named actor's head, visible from the
+            # start of word w0 to the end of word w1 (inclusive). Declared per
+            # scene in storyboard.json: {"who", "text", "w0", "w1", "scale", "face"}
+            cast_by_id = {c['id']: c for c in sc['cast']}
+            L = Layer('bubbles', 0.95)
+            for b in bubbles:
+                if b['who'] in cast_by_id:
+                    L.live.append(self._bubble_fn(sc, cast_by_id[b['who']], b))
+            layers.append(L)
         shot = Shot(layers, sc['mood'], lambda t, sc=sc: dr.cam_from_frame(dr.frame_at(sc, t)),
                     bloom_strength=sc.get('bloom', 0.45))
         self.shots = {k: v for k, v in self.shots.items() if abs(k - i) <= 1}   # keep memory small
         self.shots[i] = shot
         return shot
+
+    def _bubble_fn(self, sc, c, b):
+        words = self.words
+        w0, w1 = b['w0'], b['w1']
+        t0 = words[w0]['s']
+        t1 = words[w1]['e']
+
+        def fn(cv, t, mood):
+            if t < t0 or t >= t1:
+                return
+            st = dr.actor_state(c, sc['acts'], words, t)
+            asc = st.get('scale', 1.0)
+            bs = asc * b.get('scale', 1.0)
+            u = min(1.0, (t - t0) / 0.25)          # pop-in over the first 0.25 s
+            bs *= 0.6 + 0.4 * u
+            bx = st['x'] + 20 * st.get('dir', 1) * asc
+            by = st['y'] - (700 if b.get('face') else 620) * asc
+            pr.thought_bubble(cv, bx, by, b['text'], s=bs, face=b.get('face'))
+        return fn
 
     def _actor_fn(self, sc, c):
         words = self.words
